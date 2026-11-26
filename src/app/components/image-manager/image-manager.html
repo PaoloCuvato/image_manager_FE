@@ -1,0 +1,180 @@
+
+<div class="image-manager">
+
+  <div class="page-header">
+    <h1>Select your images</h1>
+
+    <p>
+      Select the images you want to send to your clients.
+      Your selection will be saved automatically, so you can move to the next section whenever you're ready.
+    </p>
+  </div>
+
+  <section
+    class="upload-section"
+    [class.dragging]="isDragging"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)">
+
+    <div class="upload-content">
+
+      <div class="upload-icon">
+        <i class="pi pi-cloud-upload"></i>
+      </div>
+
+      <h2>Upload your images</h2>
+
+      <p>Drag and drop your images here or browse your computer.</p>
+
+      <label class="upload-button">
+        <i class="pi pi-images"></i>
+        Select images
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          (change)="onFilesSelected($event)">
+      </label>
+
+    </div>
+
+  </section>
+
+  <section class="library-section">
+
+    <div class="library-header">
+      <div>
+        <h2>Your image library</h2>
+        <p>Select the images you want to use in your workspace.</p>
+      </div>
+
+      <div class="selection-counter">
+        {{ selectedCount }} selected
+      </div>
+    </div>
+
+    <div class="image-grid">
+
+      @for (image of images$ | async; track image.id) {
+
+        <div
+          class="image-card"
+          [class.selected]="image.selected">
+
+          <div class="image-preview">
+
+            <img
+              [src]="image.previewUrl"
+              [alt]="image.name"
+              (dblclick)="openDetails(image)"
+              title="Double click to view details">
+
+            <div class="image-selection">
+              <input
+                type="checkbox"
+                [checked]="image.selected"
+                (change)="toggleImage(image.id)">
+            </div>
+
+            <button
+              type="button"
+              class="delete-button"
+              aria-label="Delete image"
+              (click)="removeImage(image.id)">
+              <i class="pi pi-trash"></i>
+            </button>
+
+          </div>
+
+          <div class="image-info">
+
+            <span class="image-name" [title]="image.name">
+              {{ image.name }}
+            </span>
+
+            @if (image.selected) {
+              <span class="selected-label">Selected</span>
+            }
+
+          </div>
+
+        </div>
+
+      } @empty {
+
+        <div class="empty-library">
+          <i class="pi pi-images"></i>
+          <h3>No images yet</h3>
+          <p>Upload your first images to get started.</p>
+        </div>
+
+      }
+
+    </div>
+
+  </section>
+
+  @if (selectedImage) {
+
+    <div class="modal-overlay" (click)="closeDetails()">
+
+      <div
+        class="details-modal"
+        (click)="$event.stopPropagation()">
+
+        <button
+          type="button"
+          class="modal-close"
+          aria-label="Close details"
+          (click)="closeDetails()">
+          <i class="pi pi-times"></i>
+        </button>
+
+        <div class="modal-image">
+          <img
+            [src]="selectedImage.previewUrl"
+            [alt]="selectedImage.name">
+        </div>
+
+        <div class="modal-details">
+
+          <h2>Image details</h2>
+
+          <div class="detail-item">
+            <span>Name</span>
+            <strong>{{ selectedImage.name }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Type</span>
+            <strong>{{ imageType }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Size</span>
+            <strong>{{ imageSize }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Last modified</span>
+            <strong>{{ imageDate }}</strong>
+          </div>
+
+          @if (selectedImage.description) {
+            <div class="detail-item">
+              <span>Description</span>
+              <strong>{{ selectedImage.description }}</strong>
+            </div>
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

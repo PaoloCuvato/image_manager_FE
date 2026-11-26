@@ -1,0 +1,214 @@
+
+<div class="clients-page">
+
+  <div class="page-header">
+    <div>
+      <span class="page-label">WORKSPACE</span>
+      <h1>Clients</h1>
+      <p>Manage your clients and prepare personalized emails.</p>
+    </div>
+
+    <button
+      pButton
+      type="button"
+      label="Add Client"
+      icon="pi pi-plus"
+      class="add-client-button"
+      (click)="openAddDialog()">
+    </button>
+  </div>
+
+  <section class="clients-container">
+
+    <div class="table-header">
+      <div>
+        <h2>Your clients</h2>
+        <p>{{ clients.length }} clients registered</p>
+      </div>
+
+      @if (selectedClients.length > 0) {
+        <div class="selection-actions">
+          <span class="selection-info">
+            <i class="pi pi-check-circle"></i>
+            {{ selectedClients.length }} selected
+          </span>
+
+          <button
+            pButton
+            type="button"
+            label="Send Email"
+            icon="pi pi-envelope"
+            class="send-email-button"
+            (click)="sendEmail()">
+          </button>
+
+          <button
+            pButton
+            type="button"
+            icon="pi pi-times"
+            class="clear-button"
+            [text]="true"
+            (click)="clearSelection()">
+          </button>
+        </div>
+      }
+    </div>
+
+    <p-table
+      [value]="clients"
+      selectionMode="multiple"
+      [(selection)]="selectedClients"
+      dataKey="id"
+      [rowHover]="true"
+      [paginator]="true"
+      [rows]="8"
+      [showCurrentPageReport]="true"
+      >
+
+      <ng-template #header>
+        <tr>
+          <th style="width: 60px"></th>
+          <th>Client</th>
+          <th>Company</th>
+          <th>Email</th>
+          <th>Phone</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-client>
+        <tr
+          [pSelectableRow]="client"
+          [class.selected-row]="selectedClients.some(c => c.id === client.id)">
+
+          <td>
+            <div class="client-avatar">
+              {{ client.firstName.charAt(0) }}{{ client.lastName.charAt(0) }}
+            </div>
+          </td>
+
+          <td>
+            <div class="client-name">
+              <strong>{{ client.firstName }} {{ client.lastName }}</strong>
+              <span>Client #{{ client.id }}</span>
+            </div>
+          </td>
+
+          <td>{{ client.company || '—' }}</td>
+
+          <td>
+            <div class="email-cell">
+              <i class="pi pi-envelope"></i>
+              {{ client.email }}
+            </div>
+          </td>
+
+          <td>
+            <div class="phone-cell">
+              <i class="pi pi-phone"></i>
+              {{ client.phone || '—' }}
+            </div>
+          </td>
+
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="5">
+            <div class="empty-state">
+              <i class="pi pi-users"></i>
+              <h3>No clients yet</h3>
+              <p>Add your first client to get started.</p>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+
+    </p-table>
+
+  </section>
+
+  <p-dialog
+    header="Add new client"
+    [(visible)]="showAddDialog"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '500px', maxWidth: '95vw' }"
+    styleClass="client-dialog">
+
+    <div class="client-form">
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="firstName">First name *</label>
+          <input
+            pInputText
+            id="firstName"
+            [(ngModel)]="newClient.firstName"
+            placeholder="Enter first name">
+        </div>
+
+        <div class="form-field">
+          <label for="lastName">Last name *</label>
+          <input
+            pInputText
+            id="lastName"
+            [(ngModel)]="newClient.lastName"
+            placeholder="Enter last name">
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="company">Company</label>
+        <input
+          pInputText
+          id="company"
+          [(ngModel)]="newClient.company"
+          placeholder="Enter company name">
+      </div>
+
+      <div class="form-field">
+        <label for="email">Email *</label>
+        <input
+          pInputText
+          id="email"
+          type="email"
+          [(ngModel)]="newClient.email"
+          placeholder="Enter email address">
+      </div>
+
+      <div class="form-field">
+        <label for="phone">Phone</label>
+        <input
+          pInputText
+          id="phone"
+          [(ngModel)]="newClient.phone"
+          placeholder="Enter phone number">
+      </div>
+
+    </div>
+
+    <ng-template #footer>
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (click)="showAddDialog = false">
+      </button>
+
+      <button
+        pButton
+        type="button"
+        label="Add Client"
+        icon="pi pi-plus"
+        (click)="addClient()"
+        [disabled]="!newClient.firstName.trim() || !newClient.lastName.trim() || !newClient.email.trim()">
+      </button>
+    </ng-template>
+
+  </p-dialog>
+
+</div>

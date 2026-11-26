@@ -1,0 +1,76 @@
+
+<aside class="sidebar">
+
+  <div class="brand">
+    <div class="brand-icon">
+      <i class="pi pi-images"></i>
+    </div>
+
+    <span class="brand-name">
+      Image<span>Manager</span>
+    </span>
+  </div>
+
+  <div class="menu">
+
+    <span class="menu-label">WORKSPACE</span>
+
+    <nav class="navigation">
+
+      <a
+        routerLink="/home"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-item"
+        (click)="closeSidebar()"
+      >
+        <i class="pi pi-home"></i>
+        <span>Home</span>
+      </a>
+
+      <a
+        routerLink="/images"
+        routerLinkActive="active"
+        class="nav-item"
+        (click)="closeSidebar()"
+      >
+        <i class="pi pi-images"></i>
+        <span>Images</span>
+      </a>
+
+      <a
+        routerLink="/clients"
+        routerLinkActive="active"
+        class="nav-item"
+        (click)="closeSidebar()"
+      >
+        <i class="pi pi-users"></i>
+        <span>Clients</span>
+      </a>
+
+      <a
+        routerLink="/email"
+        routerLinkActive="active"
+        class="nav-item"
+        (click)="closeSidebar()"
+      >
+        <i class="pi pi-envelope"></i>
+        <span>Email</span>
+      </a>
+
+    </nav>
+
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="footer-icon">
+      <i class="pi pi-folder"></i>
+    </div>
+
+    <div class="footer-text">
+      <span>Image workspace</span>
+      <small>Manage your content</small>
+    </div>
+  </div>
+
+</aside>

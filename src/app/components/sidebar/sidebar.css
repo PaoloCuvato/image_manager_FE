@@ -1,0 +1,174 @@
+
+:host {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1002;
+
+  width: 250px;
+  height: 100vh;
+
+  animation: slideIn 0.3s ease-out;
+}
+
+.sidebar {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 28px 18px 20px;
+
+  background: #ffffff;
+  border-right: 1px solid #e8edf3;
+  box-shadow: 8px 0 30px rgba(15, 23, 42, 0.08);
+}
+
+/* Animation */
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Brand */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  padding: 0 10px;
+  margin-bottom: 48px;
+}
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 11px;
+  background: #2563eb;
+  color: #ffffff;
+
+  font-size: 17px;
+}
+
+.brand-name {
+  color: #172033;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.brand-name span {
+  color: #2563eb;
+}
+
+/* Menu */
+
+.menu-label {
+  display: block;
+
+  padding: 0 12px;
+  margin-bottom: 12px;
+
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  padding: 12px 14px;
+  border-radius: 10px;
+
+  color: #64748b;
+  text-decoration: none;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.nav-item i {
+  width: 20px;
+  text-align: center;
+  font-size: 17px;
+}
+
+.nav-item:hover {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.nav-item.active {
+  background: #eff6ff;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+/* Footer */
+
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin-top: auto;
+  padding: 16px 10px 4px;
+
+  border-top: 1px solid #f1f5f9;
+}
+
+.footer-icon {
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.footer-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.footer-text span {
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.footer-text small {
+  color: #94a3b8;
+  font-size: 11px;
+}
