@@ -63,14 +63,17 @@
   </div>
 
   <div class="sidebar-footer">
-    <div class="footer-icon">
-      <i class="pi pi-folder"></i>
-    </div>
 
-    <div class="footer-text">
-      <span>Image workspace</span>
-      <small>Manage your content</small>
-    </div>
+
+    <p-button
+      label="Login with Google"
+      icon="pi pi-google"
+      severity="secondary"
+      variant="outlined"
+      styleClass="google-login-button"
+      (onClick)="loginWithGoogle()"
+    />
+
   </div>
 
 </aside>

@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { Homepage } from './components/homepage/homepage';
 import { ImageManager } from './components/image-manager/image-manager';
 import { Clients } from './components/clients/clients';
+import { Login } from './components/login/login';
 
 export const routes: Routes = [
   {
@@ -19,9 +20,13 @@ export const routes: Routes = [
     component: ImageManager
   },
   {
-  path: 'clients',
-  component: Clients
-},
+    path: 'clients',
+    component: Clients
+  },
+    {
+    path: 'login',
+    component: Login
+  },
   {
     path: '**',
     redirectTo: 'home'

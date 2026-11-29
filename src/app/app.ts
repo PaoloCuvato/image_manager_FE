@@ -1,7 +1,11 @@
-import { Component } from '@angular/core';
 
-import { Sidebar } from './components/sidebar/sidebar';
+import { Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { Sidebar } from './components/sidebar/sidebar';
+
+import { Auth as FirebaseAuth } from '@angular/fire/auth';
+import { onAuthStateChanged } from 'firebase/auth';
 
 @Component({
   selector: 'app-root',
@@ -9,12 +13,25 @@ import { RouterOutlet } from '@angular/router';
   imports: [
     Sidebar,
     RouterOutlet
-],
+  ],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {
+export class App implements OnInit {
+
   sidebarOpen = false;
+  isAuthenticated = false;
+
+  private platformId = inject(PLATFORM_ID);
+  private firebaseAuth = inject(FirebaseAuth);
+
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      onAuthStateChanged(this.firebaseAuth, (user) => {
+        this.isAuthenticated = !!user;
+      });
+    }
+  }
 
   toggleSidebar(): void {
     this.sidebarOpen = !this.sidebarOpen;
