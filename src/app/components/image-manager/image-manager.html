@@ -59,8 +59,11 @@
 
     <div class="library-header">
       <div>
-        <h2>Your image library</h2>
-        <p>Select the images you want to use in your workspace.if you want to see more detail about the images,double click on them.</p>
+        <h2>Your Image Library</h2>
+        <p>
+          Select the images you want to use in your workspace.
+          Double-click an image to see more details.
+        </p>
       </div>
 
       <div class="selection-counter">
@@ -70,9 +73,80 @@
 
     @if (images$ | async; as images) {
 
+      <div class="library-toolbar">
+
+        <div class="library-search">
+          <i class="pi pi-search"></i>
+
+          <input
+            pInputText
+            type="text"
+            [(ngModel)]="searchText"
+            placeholder="Search images, descriptions or tags..."
+            aria-label="Search image library">
+        </div>
+
+        <p-select
+          [options]="reviewStatusOptions"
+          [(ngModel)]="selectedReviewStatus"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Review status"
+          styleClass="library-select"
+          [showClear]="false"
+          appendTo="body">
+        </p-select>
+
+        <p-select
+          [options]="sortOptions"
+          [(ngModel)]="sortBy"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Sort images"
+          styleClass="library-select"
+          [showClear]="false"
+          appendTo="body">
+        </p-select>
+
+        <button
+          type="button"
+          class="clear-filters-button"
+          (click)="clearFilters()">
+          <i class="pi pi-filter-slash"></i>
+          Clear filters
+        </button>
+
+      </div>
+
+      @if (getAllTags(images).length > 0) {
+        <div class="library-tag-filters">
+
+          <span class="tag-filter-label">Tags</span>
+
+          <button
+            type="button"
+            class="library-tag-filter"
+            [class.active]="!selectedTag"
+            (click)="filterByTag('')">
+            All tags
+          </button>
+
+          @for (tag of getAllTags(images); track tag) {
+            <button
+              type="button"
+              class="library-tag-filter"
+              [class.active]="selectedTag === tag"
+              (click)="filterByTag(tag)">
+              {{ tag }}
+            </button>
+          }
+
+        </div>
+      }
+
       <div class="image-grid">
 
-        @for (image of images; track image.id) {
+        @for (image of getFilteredImages(images); track image.id) {
 
           <div
             class="image-card"
@@ -91,6 +165,7 @@
                 <input
                   type="checkbox"
                   [checked]="image.selected"
+                  (click)="$event.stopPropagation()"
                   (change)="toggleImage(image.id)">
               </div>
 
@@ -158,26 +233,67 @@
                   Analyzing...
                 } @else if (image.aiStatus === 'completed') {
                   <i class="pi pi-check-circle"></i>
-                  Completed
+                  AI analysis completed
                 } @else if (image.aiStatus === 'error') {
-                  Unavailable
+                  <i class="pi pi-exclamation-circle"></i>
+                  Analysis unavailable
                 }
               </small>
 
             </div>
+
+            <div class="image-review-footer">
+
+              <span
+                class="image-review-badge"
+                [class.review-badge-approved]="image.reviewStatus === 'approved'"
+                [class.review-badge-rejected]="image.reviewStatus === 'rejected'"
+                [class.review-badge-pending]="image.reviewStatus === 'review'">
+
+                @if (image.reviewStatus === 'approved') {
+                  <i class="pi pi-check"></i>
+                  Approved
+                } @else if (image.reviewStatus === 'rejected') {
+                  <i class="pi pi-times"></i>
+                  Rejected
+                } @else {
+                  <i class="pi pi-clock"></i>
+                  To review
+                }
+
+              </span>
+
+              @if (image.aiResult?.tags?.length) {
+                <button
+                  type="button"
+                  class="image-mini-tag"
+                  [class.active]="selectedTag === image.aiResult!.tags[0]"
+                  (click)="filterByTag(image.aiResult!.tags[0]); $event.stopPropagation()"
+                  [title]="'Filter by ' + image.aiResult!.tags[0]">
+
+                  {{ image.aiResult!.tags[0] }}
+
+                </button>
+              }
+
+            </div>
+
           </div>
 
         } @empty {
 
           <div class="empty-library">
             <i class="pi pi-images"></i>
-            <h3>No images yet</h3>
-            <p>Upload your first images to get started.</p>
+            <h3>No images found</h3>
+            <p>
+              Try changing your search or filters, or upload new images.
+            </p>
           </div>
 
         }
 
       </div>
+
     }
 
   </section>
@@ -200,88 +316,78 @@
           <i class="pi pi-times"></i>
         </button>
 
-        <!-- IMAGE LEFT -->
         <div class="modal-image">
           <img
             [src]="image.previewUrl"
             [alt]="image.name">
         </div>
 
-        <!-- INFORMATION RIGHT -->
         <div class="modal-details">
 
           <h2>Image details</h2>
 
-          <!-- TAGS -->
-          @if (image.aiStatus === 'completed') {
+          <div class="detail-section review-section">
 
-            @if (image.aiResult; as result) {
+            <h3>Review status</h3>
 
-              <div class="product-tags">
+            <div class="review-status-actions">
 
-                @if (result.isFashion) {
+              <button
+                type="button"
+                class="review-status-button"
+                [class.active]="image.reviewStatus === 'review'"
+                (click)="changeReviewStatus('review')">
+                <i class="pi pi-clock"></i>
+                To review
+              </button>
 
-                  <p-tag
-                    [value]="result.category"
-                    styleClass="custom-tag category-tag">
-                  </p-tag>
+              <button
+                type="button"
+                class="review-status-button approved"
+                [class.active]="image.reviewStatus === 'approved'"
+                (click)="changeReviewStatus('approved')">
+                <i class="pi pi-check"></i>
+                Approved
+              </button>
 
-                  @for (tag of result.tags; track tag) {
-                    <p-tag
-                      [value]="tag"
-                      styleClass="custom-tag">
-                    </p-tag>
-                  }
+              <button
+                type="button"
+                class="review-status-button rejected"
+                [class.active]="image.reviewStatus === 'rejected'"
+                (click)="changeReviewStatus('rejected')">
+                <i class="pi pi-times"></i>
+                Rejected
+              </button>
 
-                } @else {
-
-                  <p-tag
-                    value="Unclassified"
-                    styleClass="custom-tag">
-                  </p-tag>
-
-                }
-
-              </div>
-
-            }
-
-          } @else if (image.aiStatus === 'analyzing') {
-
-            <div class="analysis-message">
-              <i class="pi pi-spin pi-spinner"></i>
-              Analyzing image...
             </div>
-
-          } @else if (image.aiStatus === 'error') {
-
-            <div class="analysis-message analysis-error">
-              Information unavailable
-            </div>
-
-          } @else {
-
-            <div class="analysis-message">
-              Waiting for information...
-            </div>
-
-          }
-
-          <!-- DESCRIPTION -->
-          <div class="detail-section description-section">
-
-            <h3>Description</h3>
-
-            <p>
-              {{ image.description || 'No description available' }}
-            </p>
 
           </div>
 
-          <!-- PRODUCT ATTRIBUTES -->
-          @if (image.aiStatus === 'completed') {
+          <div class="detail-section ai-analysis-section">
 
-            @if (image.aiResult; as result) {
+            <h3>Description</h3>
+
+            @if (image.aiStatus === 'completed' && image.aiResult; as result) {
+
+              <div class="ai-description">
+                {{ result.description }}
+              </div>
+
+              <div class="product-tags">
+
+                <p-tag
+                  [value]="result.category"
+                  styleClass="custom-tag category-tag">
+                </p-tag>
+
+                @for (tag of result.tags; track tag) {
+                  <p-tag
+                    [value]="tag"
+                    styleClass="custom-tag">
+                  </p-tag>
+                }
+
+              </div>
 
               @if (result.isFashion) {
 
@@ -350,11 +456,29 @@
 
               }
 
+            } @else if (image.aiStatus === 'analyzing') {
+
+              <div class="analysis-message">
+                <i class="pi pi-spin pi-spinner"></i>
+                Analyzing image...
+              </div>
+
+            } @else if (image.aiStatus === 'error') {
+
+              <div class="analysis-message analysis-error">
+                {{ image.aiError || 'Gemini analysis unavailable' }}
+              </div>
+
+            } @else {
+
+              <div class="analysis-message">
+                Waiting for information...
+              </div>
+
             }
 
-          }
+          </div>
 
-          <!-- FILE INFORMATION -->
           <div class="detail-section file-section">
 
             <h3>File information</h3>

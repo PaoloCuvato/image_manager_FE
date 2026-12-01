@@ -1,19 +1,35 @@
 
-import { Component, ChangeDetectorRef, NgZone } from '@angular/core';
+import {
+  Component,
+  ChangeDetectorRef,
+  NgZone
+} from '@angular/core';
+
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Observable, Subscription } from 'rxjs';
 import * as exifr from 'exifr';
+
 import { TagModule } from 'primeng/tag';
+import { SelectModule } from 'primeng/select';
+import { InputTextModule } from 'primeng/inputtext';
 
 import {
   ImageManagerService,
   ManagedImage,
+  ReviewStatus
 } from '../../services/image-manager';
 
 @Component({
   selector: 'app-image-manager',
   standalone: true,
-  imports: [CommonModule, TagModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    TagModule,
+    SelectModule,
+    InputTextModule
+  ],
   templateUrl: './image-manager.html',
   styleUrl: './image-manager.css',
 })
@@ -32,6 +48,26 @@ export class ImageManager {
   imageDateTaken = 'Not available';
   cameraMake = 'Not available';
   cameraModel = 'Not available';
+
+  searchText = '';
+  selectedTag = '';
+  selectedReviewStatus = 'all';
+  sortBy = 'newest';
+
+  customTagInput = '';
+
+  reviewStatusOptions = [
+    { label: 'All images', value: 'all' },
+    { label: 'To review', value: 'review' },
+    { label: 'Approved', value: 'approved' },
+    { label: 'Rejected', value: 'rejected' }
+  ];
+
+  sortOptions = [
+    { label: 'Newest first', value: 'newest' },
+    { label: 'Oldest first', value: 'oldest' },
+    { label: 'Name A–Z', value: 'name' }
+  ];
 
   constructor(
     public imageManager: ImageManagerService,
@@ -119,6 +155,8 @@ export class ImageManager {
     this.cameraMake = 'Not available';
     this.cameraModel = 'Not available';
 
+    this.customTagInput = '';
+
     this.cdr.detectChanges();
 
     this.loadImageDimensions(image);
@@ -134,6 +172,8 @@ export class ImageManager {
     this.imageDateTaken = 'Not available';
     this.cameraMake = 'Not available';
     this.cameraModel = 'Not available';
+
+    this.customTagInput = '';
 
     this.cdr.detectChanges();
   }
@@ -226,6 +266,147 @@ export class ImageManager {
     this.imageManager.updateDescription(
       this.selectedImage.id,
       description
+    );
+  }
+
+  getImageTags(image: ManagedImage): string[] {
+    const aiTags = image.aiResult?.tags ?? [];
+    const customTags = image.customTags ?? [];
+
+    return [
+      ...new Set([
+        ...aiTags,
+        ...customTags
+      ])
+    ];
+  }
+
+  getAllTags(images: ManagedImage[]): string[] {
+    const tags = images.flatMap(image =>
+      this.getImageTags(image)
+    );
+
+    return [...new Set(tags)].sort(
+      (a, b) => a.localeCompare(b)
+    );
+  }
+
+  filterByTag(tag: string): void {
+    this.selectedTag =
+      this.selectedTag === tag ? '' : tag;
+  }
+
+  clearFilters(): void {
+    this.searchText = '';
+    this.selectedTag = '';
+    this.selectedReviewStatus = 'all';
+    this.sortBy = 'newest';
+  }
+
+  getFilteredImages(images: ManagedImage[]): ManagedImage[] {
+    const search = this.searchText.trim().toLowerCase();
+
+    let filteredImages = images.filter(image => {
+      const matchesSearch =
+        !search ||
+        image.name.toLowerCase().includes(search) ||
+        image.description.toLowerCase().includes(search) ||
+        this.getImageTags(image).some(tag =>
+          tag.toLowerCase().includes(search)
+        );
+
+      const matchesTag =
+        !this.selectedTag ||
+        this.getImageTags(image).includes(this.selectedTag);
+
+      const matchesReviewStatus =
+        this.selectedReviewStatus === 'all' ||
+        image.reviewStatus === this.selectedReviewStatus;
+
+      return (
+        matchesSearch &&
+        matchesTag &&
+        matchesReviewStatus
+      );
+    });
+
+    filteredImages = [...filteredImages];
+
+    switch (this.sortBy) {
+      case 'oldest':
+        filteredImages.sort(
+          (a, b) => a.addedAt - b.addedAt
+        );
+        break;
+
+      case 'name':
+        filteredImages.sort(
+          (a, b) => a.name.localeCompare(b.name)
+        );
+        break;
+
+      case 'newest':
+      default:
+        filteredImages.sort(
+          (a, b) => b.addedAt - a.addedAt
+        );
+        break;
+    }
+
+    return filteredImages;
+  }
+
+  getReviewStatusLabel(status: ReviewStatus): string {
+    switch (status) {
+      case 'review':
+        return 'To review';
+
+      case 'approved':
+        return 'Approved';
+
+      case 'rejected':
+        return 'Rejected';
+    }
+  }
+
+  changeReviewStatus(status: ReviewStatus): void {
+    if (!this.selectedImage) {
+      return;
+    }
+
+    this.imageManager.updateReviewStatus(
+      this.selectedImage.id,
+      status
+    );
+  }
+
+  addCustomTag(): void {
+    if (!this.selectedImage) {
+      return;
+    }
+
+    const tag = this.customTagInput.trim();
+
+    if (!tag) {
+      return;
+    }
+
+    this.imageManager.addCustomTag(
+      this.selectedImage.id,
+      tag
+    );
+
+    this.customTagInput = '';
+  }
+
+  removeCustomTag(tag: string): void {
+    if (!this.selectedImage) {
+      return;
+    }
+
+    this.imageManager.removeCustomTag(
+      this.selectedImage.id,
+      tag
     );
   }
 

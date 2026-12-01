@@ -17,6 +17,11 @@ export type AiStatus =
   | 'completed'
   | 'error';
 
+export type ReviewStatus =
+  | 'review'
+  | 'approved'
+  | 'rejected';
+
 export interface ManagedImage {
   id: string;
   file: File;
@@ -32,6 +37,9 @@ export interface ManagedImage {
   aiStatus: AiStatus;
   aiResult?: ImageAnalysis;
   aiError?: string;
+
+  reviewStatus: ReviewStatus;
+  customTags: string[];
 }
 
 @Injectable({
@@ -64,7 +72,9 @@ export class ImageManagerService {
         status: 'waiting',
         description: '',
         addedAt: Date.now(),
-        aiStatus: 'waiting'
+        aiStatus: 'waiting',
+        reviewStatus: 'review',
+        customTags: []
       }));
 
     this.imagesSubject.next([
@@ -182,6 +192,56 @@ export class ImageManagerService {
   updateDescription(id: string, description: string): void {
     this.updateImage(id, {
       description
+    });
+  }
+
+  updateReviewStatus(id: string, reviewStatus: ReviewStatus): void {
+    this.updateImage(id, {
+      reviewStatus
+    });
+  }
+
+  addCustomTag(id: string, tag: string): void {
+    const normalizedTag = tag.trim();
+
+    if (!normalizedTag) {
+      return;
+    }
+
+    const image = this.images.find(item => item.id === id);
+
+    if (!image) {
+      return;
+    }
+
+    const alreadyExists = image.customTags.some(
+      existingTag =>
+        existingTag.toLowerCase() === normalizedTag.toLowerCase()
+    );
+
+    if (alreadyExists) {
+      return;
+    }
+
+    this.updateImage(id, {
+      customTags: [
+        ...image.customTags,
+        normalizedTag
+      ]
+    });
+  }
+
+  removeCustomTag(id: string, tag: string): void {
+    const image = this.images.find(item => item.id === id);
+
+    if (!image) {
+      return;
+    }
+
+    this.updateImage(id, {
+      customTags: image.customTags.filter(
+        existingTag => existingTag !== tag
+      )
     });
   }
 
