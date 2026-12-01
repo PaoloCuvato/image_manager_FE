@@ -233,46 +233,67 @@
 
         </div>
 
+
         <div class="modal-details">
 
           <h2>Image details</h2>
 
-          <div class="detail-item">
-            <span>Name</span>
-            <strong>{{ image.name }}</strong>
-          </div>
+          <div class="details-grid">
 
-          <div class="detail-item">
-            <span>Description</span>
-            <strong>{{ image.description || 'No description available' }}</strong>
-          </div>
+            <div class="detail-item">
+              <span>Name</span>
+              <strong>{{ image.name }}</strong>
+            </div>
 
-          <div class="detail-item">
-            <span>Type</span>
-            <strong>{{ imageType }}</strong>
-          </div>
+            <div class="detail-item">
+              <span>Description</span>
+              <strong>{{ image.description || 'No description available' }}</strong>
+            </div>
 
-          <div class="detail-item">
-            <span>Size</span>
-            <strong>{{ imageSize }}</strong>
-          </div>
+            <div class="detail-item">
+              <span>Type</span>
+              <strong>{{ imageType }}</strong>
+            </div>
 
-          <div class="detail-item">
-            <span>Dimensions</span>
-            <strong>{{ imageDimensions }}</strong>
-          </div>
+            <div class="detail-item">
+              <span>Size</span>
+              <strong>{{ imageSize }}</strong>
+            </div>
 
-          <div class="detail-item">
-            <span>Last modified</span>
-            <strong>{{ imageDate }}</strong>
-          </div>
+            <div class="detail-item">
+              <span>Dimensions</span>
+              <strong>{{ imageDimensions }}</strong>
+            </div>
 
-          <div class="detail-item">
-            <span>Added to library</span>
-            <strong>{{ imageAddedDate }}</strong>
+            <div class="detail-item">
+              <span>Date taken</span>
+              <strong>{{ imageDateTaken }}</strong>
+            </div>
+
+            <div class="detail-item">
+              <span>Camera manufacturer</span>
+              <strong>{{ cameraMake }}</strong>
+            </div>
+
+            <div class="detail-item">
+              <span>Camera model</span>
+              <strong>{{ cameraModel }}</strong>
+            </div>
+
+            <div class="detail-item">
+              <span>Last modified</span>
+              <strong>{{ imageDate }}</strong>
+            </div>
+
+            <div class="detail-item">
+              <span>Added to library</span>
+              <strong>{{ imageAddedDate }}</strong>
+            </div>
+
           </div>
 
         </div>
+
 
       </div>
 

@@ -1284,3 +1284,24 @@
   color: #dc2626;
   font-size: 11px;
 }
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 60px;
+  row-gap: 0;
+}
+
+.details-grid .detail-item {
+  min-width: 0;
+}
+
+.details-grid .detail-item strong {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+}

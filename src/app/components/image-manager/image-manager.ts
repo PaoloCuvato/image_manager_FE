@@ -2,6 +2,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
+import * as exifr from 'exifr';
 
 import {
   ImageManagerService,
@@ -24,6 +25,10 @@ export class ImageManager {
 
   imageWidth = 0;
   imageHeight = 0;
+
+  imageDateTaken = 'Not available';
+  cameraMake = 'Not available';
+  cameraModel = 'Not available';
 
   constructor(public imageManager: ImageManagerService) {
     this.images$ = imageManager.images$;
@@ -73,13 +78,19 @@ export class ImageManager {
 
   openDetails(image: ManagedImage): void {
     this.selectedImage = image;
+
     this.loadImageDimensions(image);
+    this.loadExifMetadata(image);
   }
 
   closeDetails(): void {
     this.selectedImage = null;
     this.imageWidth = 0;
     this.imageHeight = 0;
+
+    this.imageDateTaken = 'Not available';
+    this.cameraMake = 'Not available';
+    this.cameraModel = 'Not available';
   }
 
   private loadImageDimensions(image: ManagedImage): void {
@@ -98,6 +109,37 @@ export class ImageManager {
     };
 
     imageElement.src = image.previewUrl;
+  }
+
+  private async loadExifMetadata(image: ManagedImage): Promise<void> {
+    this.imageDateTaken = 'Not available';
+    this.cameraMake = 'Not available';
+    this.cameraModel = 'Not available';
+
+    try {
+      const metadata = await exifr.parse(image.file);
+
+      if (this.selectedImage?.id !== image.id || !metadata) {
+        return;
+      }
+
+      const dateValue =
+        metadata.DateTimeOriginal ?? metadata.CreateDate;
+
+      if (dateValue) {
+        const date = new Date(dateValue);
+
+        if (!isNaN(date.getTime())) {
+          this.imageDateTaken = date.toLocaleString();
+        }
+      }
+
+      this.cameraMake = metadata.Make || 'Not available';
+      this.cameraModel = metadata.Model || 'Not available';
+
+    } catch (error) {
+      console.error('Error reading EXIF metadata:', error);
+    }
   }
 
   onDescriptionChange(description: string): void {
