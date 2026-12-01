@@ -301,7 +301,7 @@
                         @for (color of result.attributes.colors; track color) {
                           <p-tag
                             [value]="color"
-                            styleClass="custom-tag color-tag">
+                            [styleClass]="'custom-tag color-tag color-' + color.toLowerCase()">
                           </p-tag>
                         }
                       </div>

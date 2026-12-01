@@ -583,47 +583,251 @@
   border-bottom: 1px solid #edf0f4;
 }
 
-/* NEUTRAL TAGS: COLORED BORDER, VERY LIGHT BACKGROUND, BLACK TEXT */
+/* GENERAL TAG STYLE */
+
+:host ::ng-deep .custom-tag {
+  display: inline-flex;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
 
 :host ::ng-deep .product-tags .p-tag,
 :host ::ng-deep .attribute-tags .p-tag {
   background: #fafafa !important;
   color: #171717 !important;
   border: 1px solid #d5d5d5 !important;
-  border-radius: 7px;
+  border-radius: 8px;
   padding: 6px 11px;
   font-size: 11px;
   font-weight: 600;
-  box-shadow: none;
+  box-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-:host ::ng-deep .product-tags .p-tag {
-  border-color: #c8c8c8 !important;
+/* NORMAL TAG HOVER */
+
+:host ::ng-deep .product-tags .p-tag:hover,
+:host ::ng-deep .attribute-tags .p-tag:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 9px rgba(0, 0, 0, 0.12);
 }
+
+/* CATEGORY TAG */
 
 :host ::ng-deep .category-tag .p-tag {
   background: #f5f7ff !important;
   border-color: #b8c5ed !important;
 }
 
-:host ::ng-deep .color-tag .p-tag {
-  background: #fffaf0 !important;
-  border-color: #e6d2a8 !important;
-}
+/* MATERIAL TAG */
 
 :host ::ng-deep .material-tag .p-tag {
   background: #f3faf5 !important;
   border-color: #b8d9c0 !important;
 }
 
+/* PATTERN TAG */
+
 :host ::ng-deep .pattern-tag .p-tag {
   background: #fff5f5 !important;
   border-color: #e5bebe !important;
 }
 
+/* STYLE TAG */
+
 :host ::ng-deep .style-tag .p-tag {
   background: #f8f5ff !important;
   border-color: #d0c0eb !important;
+}
+
+/* COLOR TAG BASE */
+
+:host ::ng-deep .color-tag .p-tag {
+  background: var(--tag-bg, #f5f5f5) !important;
+  color: #171717 !important;
+  border: 1px solid var(--tag-border, #d1d1d1) !important;
+
+  border-radius: 8px;
+  padding: 7px 12px;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  box-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+/* 3D COLOR HOVER */
+
+:host ::ng-deep .color-tag .p-tag:hover {
+  transform: translateY(-3px) scale(1.05);
+  filter: saturate(1.15);
+
+  box-shadow:
+    0 7px 12px rgba(0, 0, 0, 0.16),
+    0 2px 4px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* RED */
+
+:host ::ng-deep .color-red .p-tag {
+  --tag-border: #e05252;
+  --tag-bg: #fff0f0;
+}
+
+/* BLUE */
+
+:host ::ng-deep .color-blue .p-tag {
+  --tag-border: #4b83d1;
+  --tag-bg: #eff5ff;
+}
+
+/* GREEN */
+
+:host ::ng-deep .color-green .p-tag {
+  --tag-border: #4b9b68;
+  --tag-bg: #effaf2;
+}
+
+/* BLACK */
+
+:host ::ng-deep .color-black .p-tag {
+  --tag-border: #555555;
+  --tag-bg: #eeeeee;
+}
+
+/* WHITE */
+
+:host ::ng-deep .color-white .p-tag {
+  --tag-border: #bdbdbd;
+  --tag-bg: #fafafa;
+}
+
+/* YELLOW */
+
+:host ::ng-deep .color-yellow .p-tag {
+  --tag-border: #d6a52d;
+  --tag-bg: #fff9e8;
+}
+
+/* ORANGE */
+
+:host ::ng-deep .color-orange .p-tag {
+  --tag-border: #dc8538;
+  --tag-bg: #fff4e9;
+}
+
+/* PINK */
+
+:host ::ng-deep .color-pink .p-tag {
+  --tag-border: #d77ba2;
+  --tag-bg: #fff0f6;
+}
+
+/* PURPLE */
+
+:host ::ng-deep .color-purple .p-tag {
+  --tag-border: #9165bd;
+  --tag-bg: #f6f0fc;
+}
+
+/* BROWN */
+
+:host ::ng-deep .color-brown .p-tag {
+  --tag-border: #9b7052;
+  --tag-bg: #f8f1eb;
+}
+
+/* GRAY / GREY */
+
+:host ::ng-deep .color-gray .p-tag,
+:host ::ng-deep .color-grey .p-tag {
+  --tag-border: #858585;
+  --tag-bg: #f3f3f3;
+}
+
+/* BEIGE */
+
+:host ::ng-deep .color-beige .p-tag {
+  --tag-border: #bba77d;
+  --tag-bg: #faf6ed;
+}
+
+/* NAVY */
+
+:host ::ng-deep .color-navy .p-tag {
+  --tag-border: #354c78;
+  --tag-bg: #eff2f9;
+}
+
+/* LIGHT BLUE */
+
+:host ::ng-deep .color-light-blue .p-tag,
+:host ::ng-deep .color-lightblue .p-tag {
+  --tag-border: #75b9df;
+  --tag-bg: #f0f9ff;
+}
+
+/* DARK BLUE */
+
+:host ::ng-deep .color-dark-blue .p-tag,
+:host ::ng-deep .color-darkblue .p-tag {
+  --tag-border: #345b91;
+  --tag-bg: #edf2fa;
+}
+
+/* DARK GREEN */
+
+:host ::ng-deep .color-dark-green .p-tag,
+:host ::ng-deep .color-darkgreen .p-tag {
+  --tag-border: #39704b;
+  --tag-bg: #eff6f0;
+}
+
+/* LIGHT GREEN */
+
+:host ::ng-deep .color-light-green .p-tag,
+:host ::ng-deep .color-lightgreen .p-tag {
+  --tag-border: #8abd8e;
+  --tag-bg: #f3faf3;
+}
+
+/* BURGUNDY */
+
+:host ::ng-deep .color-burgundy .p-tag {
+  --tag-border: #873e50;
+  --tag-bg: #fbf0f2;
+}
+
+/* GOLD */
+
+:host ::ng-deep .color-gold .p-tag {
+  --tag-border: #c49a36;
+  --tag-bg: #fff9eb;
+}
+
+/* SILVER */
+
+:host ::ng-deep .color-silver .p-tag {
+  --tag-border: #9da5ae;
+  --tag-bg: #f4f6f8;
+}
+
+/* CREAM */
+
+:host ::ng-deep .color-cream .p-tag {
+  --tag-border: #c9b991;
+  --tag-bg: #fcf9f0;
 }
 
 /* ANALYSIS MESSAGE */
