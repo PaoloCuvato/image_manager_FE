@@ -2,12 +2,23 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
+export type ImageStatus =
+  | 'waiting'
+  | 'preparing'
+  | 'ready'
+  | 'error';
+
 export interface ManagedImage {
   id: string;
   file: File;
   name: string;
   previewUrl: string;
   selected: boolean;
+  progress: number;
+  status: ImageStatus;
+  errorMessage?: string;
+  description: string;
+  addedAt: number;
 }
 
 @Injectable({
@@ -23,25 +34,112 @@ export class ImageManagerService {
     return this.imagesSubject.value;
   }
 
-  // Aggiunge le immagini alla libreria
   addImages(files: File[]): void {
     const newImages: ManagedImage[] = files
       .filter(file => file.type.startsWith('image/'))
       .map(file => ({
         id: crypto.randomUUID(),
-        file: file,
+        file,
         name: file.name,
         previewUrl: URL.createObjectURL(file),
-        selected: false
+        selected: false,
+        progress: 0,
+        status: 'waiting',
+        description: '',
+        addedAt: Date.now()
       }));
 
     this.imagesSubject.next([
       ...this.images,
       ...newImages
     ]);
+
+    this.prepareImages(newImages);
   }
 
-  // Seleziona o deseleziona un'immagine
+  private async prepareImages(images: ManagedImage[]): Promise<void> {
+    let index = 0;
+
+    const worker = async (): Promise<void> => {
+      while (index < images.length) {
+        const currentIndex = index++;
+        const image = images[currentIndex];
+
+        await this.prepareImage(image);
+      }
+    };
+
+    const workers = Array.from(
+      { length: Math.min(3, images.length) },
+      () => worker()
+    );
+
+    await Promise.all(workers);
+  }
+
+  private prepareImage(image: ManagedImage): Promise<void> {
+    return new Promise(resolve => {
+      const reader = new FileReader();
+
+      this.updateImage(image.id, {
+        status: 'preparing',
+        progress: 0
+      });
+
+      reader.onprogress = event => {
+        if (event.lengthComputable) {
+          const progress = Math.round(
+            (event.loaded / event.total) * 100
+          );
+
+          this.updateImage(image.id, {
+            progress,
+            status: 'preparing'
+          });
+        }
+      };
+
+      reader.onload = () => {
+        this.updateImage(image.id, {
+          progress: 100,
+          status: 'ready'
+        });
+
+        resolve();
+      };
+
+      reader.onerror = () => {
+        this.updateImage(image.id, {
+          status: 'error',
+          errorMessage: 'Unable to read this image.'
+        });
+
+        resolve();
+      };
+
+      reader.readAsArrayBuffer(image.file);
+    });
+  }
+
+  private updateImage(
+    id: string,
+    changes: Partial<ManagedImage>
+  ): void {
+    const updatedImages = this.images.map(image =>
+      image.id === id
+        ? { ...image, ...changes }
+        : image
+    );
+
+    this.imagesSubject.next(updatedImages);
+  }
+
+  updateDescription(id: string, description: string): void {
+    this.updateImage(id, {
+      description
+    });
+  }
+
   toggleSelection(id: string): void {
     const updatedImages = this.images.map(image =>
       image.id === id
@@ -52,7 +150,6 @@ export class ImageManagerService {
     this.imagesSubject.next(updatedImages);
   }
 
-  // Elimina un'immagine
   removeImage(id: string): void {
     const image = this.images.find(item => item.id === id);
 
@@ -65,7 +162,6 @@ export class ImageManagerService {
     );
   }
 
-  // Recupera solamente le immagini selezionate
   getSelectedImages(): ManagedImage[] {
     return this.images.filter(image => image.selected);
   }

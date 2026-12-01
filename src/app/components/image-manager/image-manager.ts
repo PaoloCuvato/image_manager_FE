@@ -1,7 +1,12 @@
 
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ImageManagerService } from '../../services/image-manager';
+import { Observable } from 'rxjs';
+
+import {
+  ImageManagerService,
+  ManagedImage
+} from '../../services/image-manager';
 
 @Component({
   selector: 'app-image-manager',
@@ -11,10 +16,14 @@ import { ImageManagerService } from '../../services/image-manager';
   styleUrl: './image-manager.css',
 })
 export class ImageManager {
-  selectedImage: any = null;
 
-  images$: ImageManagerService['images$'];
+  selectedImage: ManagedImage | null = null;
+
+  images$: Observable<ManagedImage[]>;
   isDragging = false;
+
+  imageWidth = 0;
+  imageHeight = 0;
 
   constructor(public imageManager: ImageManagerService) {
     this.images$ = imageManager.images$;
@@ -44,7 +53,9 @@ export class ImageManager {
     this.isDragging = false;
 
     if (event.dataTransfer?.files) {
-      this.imageManager.addImages(Array.from(event.dataTransfer.files));
+      this.imageManager.addImages(
+        Array.from(event.dataTransfer.files)
+      );
     }
   }
 
@@ -60,16 +71,97 @@ export class ImageManager {
     }
   }
 
-  openDetails(image: any): void {
+  openDetails(image: ManagedImage): void {
     this.selectedImage = image;
+    this.loadImageDimensions(image);
   }
 
   closeDetails(): void {
     this.selectedImage = null;
+    this.imageWidth = 0;
+    this.imageHeight = 0;
+  }
+
+  private loadImageDimensions(image: ManagedImage): void {
+    const imageElement = new Image();
+
+    imageElement.onload = () => {
+      if (this.selectedImage?.id === image.id) {
+        this.imageWidth = imageElement.naturalWidth;
+        this.imageHeight = imageElement.naturalHeight;
+      }
+    };
+
+    imageElement.onerror = () => {
+      this.imageWidth = 0;
+      this.imageHeight = 0;
+    };
+
+    imageElement.src = image.previewUrl;
+  }
+
+  onDescriptionChange(description: string): void {
+    if (!this.selectedImage) {
+      return;
+    }
+
+    this.selectedImage = {
+      ...this.selectedImage,
+      description
+    };
+
+    this.imageManager.updateDescription(
+      this.selectedImage.id,
+      description
+    );
   }
 
   get selectedCount(): number {
     return this.imageManager.getSelectedImages().length;
+  }
+
+  get totalImages(): number {
+    return this.imageManager.images.length;
+  }
+
+  get waitingCount(): number {
+    return this.imageManager.images.filter(
+      image => image.status === 'waiting'
+    ).length;
+  }
+
+  get preparingCount(): number {
+    return this.imageManager.images.filter(
+      image => image.status === 'preparing'
+    ).length;
+  }
+
+  get readyCount(): number {
+    return this.imageManager.images.filter(
+      image => image.status === 'ready'
+    ).length;
+  }
+
+  get errorCount(): number {
+    return this.imageManager.images.filter(
+      image => image.status === 'error'
+    ).length;
+  }
+
+  getStatusLabel(image: ManagedImage): string {
+    switch (image.status) {
+      case 'waiting':
+        return 'Waiting';
+
+      case 'preparing':
+        return 'Preparing';
+
+      case 'ready':
+        return 'Completed';
+
+      case 'error':
+        return 'Error';
+    }
   }
 
   get imageType(): string {
@@ -86,11 +178,25 @@ export class ImageManager {
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   }
 
+  get imageDimensions(): string {
+    if (!this.imageWidth || !this.imageHeight) {
+      return 'Loading...';
+    }
+
+    return `${this.imageWidth} × ${this.imageHeight} px`;
+  }
+
   get imageDate(): string {
     const date = this.selectedImage?.file?.lastModified;
 
     return date
       ? new Date(date).toLocaleDateString()
+      : 'Unknown';
+  }
+
+  get imageAddedDate(): string {
+    return this.selectedImage?.addedAt
+      ? new Date(this.selectedImage.addedAt).toLocaleDateString()
       : 'Unknown';
   }
 }

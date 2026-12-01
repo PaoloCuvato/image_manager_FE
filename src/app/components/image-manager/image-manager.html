@@ -30,6 +30,7 @@
       <label class="upload-button">
         <i class="pi pi-images"></i>
         Select images
+
         <input
           type="file"
           accept="image/*"
@@ -44,7 +45,42 @@
 
   <section class="library-section">
 
+    <div class="upload-summary">
+
+      <div class="upload-summary-header">
+        <h3>Upload queue</h3>
+
+        <span>
+          {{ totalImages }} images
+        </span>
+      </div>
+
+      <div class="upload-summary-stats">
+
+        <span class="queue-ready">
+          {{ readyCount }} completed
+        </span>
+
+        <span class="queue-preparing">
+          {{ preparingCount }} preparing
+        </span>
+
+        <span class="queue-waiting">
+          {{ waitingCount }} waiting
+        </span>
+
+        @if (errorCount > 0) {
+          <span class="queue-error">
+            {{ errorCount }} errors
+          </span>
+        }
+
+      </div>
+
+    </div>
+
     <div class="library-header">
+
       <div>
         <h2>Your image library</h2>
         <p>Select the images you want to use in your workspace.</p>
@@ -53,72 +89,127 @@
       <div class="selection-counter">
         {{ selectedCount }} selected
       </div>
+
     </div>
 
-    <div class="image-grid">
+    @if (images$ | async; as images) {
 
-      @for (image of images$ | async; track image.id) {
+      <div class="image-grid">
 
-        <div
-          class="image-card"
-          [class.selected]="image.selected">
+        @for (image of images; track image.id) {
 
-          <div class="image-preview">
+          <div
+            class="image-card"
+            [class.selected]="image.selected">
 
-            <img
-              [src]="image.previewUrl"
-              [alt]="image.name"
-              (dblclick)="openDetails(image)"
-              title="Double click to view details">
+            <div class="image-preview">
 
-            <div class="image-selection">
-              <input
-                type="checkbox"
-                [checked]="image.selected"
-                (change)="toggleImage(image.id)">
+              <img
+                [src]="image.previewUrl"
+                [alt]="image.name"
+                (dblclick)="openDetails(image)"
+                title="Double click to view details">
+
+              <div class="image-selection">
+                <input
+                  type="checkbox"
+                  [checked]="image.selected"
+                  (change)="toggleImage(image.id)">
+              </div>
+
+              <button
+                type="button"
+                class="delete-button"
+                aria-label="Delete image"
+                (click)="removeImage(image.id)">
+
+                <i class="pi pi-trash"></i>
+
+              </button>
+
             </div>
 
-            <button
-              type="button"
-              class="delete-button"
-              aria-label="Delete image"
-              (click)="removeImage(image.id)">
-              <i class="pi pi-trash"></i>
-            </button>
+            <div class="image-info">
+
+              <span class="image-name" [title]="image.name">
+                {{ image.name }}
+              </span>
+
+              @if (image.selected) {
+                <span class="selected-label">
+                  Selected
+                </span>
+              }
+
+            </div>
+
+            <div class="image-progress">
+
+              <div class="image-progress-header">
+
+                <span
+                  class="image-status"
+                  [class.status-ready]="image.status === 'ready'"
+                  [class.status-preparing]="image.status === 'preparing'"
+                  [class.status-waiting]="image.status === 'waiting'"
+                  [class.status-error]="image.status === 'error'">
+
+                  {{ getStatusLabel(image) }}
+
+                </span>
+
+                <span class="image-progress-percent">
+                  {{ image.progress }}%
+                </span>
+
+              </div>
+
+              <div class="progress-track">
+
+                <div
+                  class="progress-fill"
+                  [class.progress-ready]="image.status === 'ready'"
+                  [class.progress-error]="image.status === 'error'"
+                  [style.width.%]="image.progress">
+                </div>
+
+              </div>
+
+              @if (image.errorMessage) {
+                <p class="image-error-message">
+                  {{ image.errorMessage }}
+                </p>
+              }
+
+            </div>
 
           </div>
 
-          <div class="image-info">
+        } @empty {
 
-            <span class="image-name" [title]="image.name">
-              {{ image.name }}
-            </span>
+          <div class="empty-library">
 
-            @if (image.selected) {
-              <span class="selected-label">Selected</span>
-            }
+            <i class="pi pi-images"></i>
+
+            <h3>No images yet</h3>
+
+            <p>Upload your first images to get started.</p>
 
           </div>
 
-        </div>
+        }
 
-      } @empty {
+      </div>
 
-        <div class="empty-library">
-          <i class="pi pi-images"></i>
-          <h3>No images yet</h3>
-          <p>Upload your first images to get started.</p>
-        </div>
-
-      }
-
-    </div>
+    }
 
   </section>
 
-  @if (selectedImage) {
+  @if (selectedImage; as image) {
 
-    <div class="modal-overlay" (click)="closeDetails()">
+    <div
+      class="modal-overlay"
+      (click)="closeDetails()">
 
       <div
         class="details-modal"
@@ -129,13 +220,17 @@
           class="modal-close"
           aria-label="Close details"
           (click)="closeDetails()">
+
           <i class="pi pi-times"></i>
+
         </button>
 
         <div class="modal-image">
+
           <img
-            [src]="selectedImage.previewUrl"
-            [alt]="selectedImage.name">
+            [src]="image.previewUrl"
+            [alt]="image.name">
+
         </div>
 
         <div class="modal-details">
@@ -144,7 +239,12 @@
 
           <div class="detail-item">
             <span>Name</span>
-            <strong>{{ selectedImage.name }}</strong>
+            <strong>{{ image.name }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Description</span>
+            <strong>{{ image.description || 'No description available' }}</strong>
           </div>
 
           <div class="detail-item">
@@ -158,16 +258,19 @@
           </div>
 
           <div class="detail-item">
+            <span>Dimensions</span>
+            <strong>{{ imageDimensions }}</strong>
+          </div>
+
+          <div class="detail-item">
             <span>Last modified</span>
             <strong>{{ imageDate }}</strong>
           </div>
 
-          @if (selectedImage.description) {
-            <div class="detail-item">
-              <span>Description</span>
-              <strong>{{ selectedImage.description }}</strong>
-            </div>
-          }
+          <div class="detail-item">
+            <span>Added to library</span>
+            <strong>{{ imageAddedDate }}</strong>
+          </div>
 
         </div>
 

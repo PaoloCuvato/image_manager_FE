@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { ImageManager } from './image-manager';
+import { ImageManagerService } from './image-manager';
 
 describe('ImageManager', () => {
-  let service: ImageManager;
+  let service: ImageManagerService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(ImageManager);
+    service = TestBed.inject(ImageManagerService);
   });
 
   it('should be created', () => {
