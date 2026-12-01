@@ -123,12 +123,24 @@
   margin-top: auto;
   padding: 16px 0 4px;
   border-top: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: center;
 }
 
 .google-login-button {
   width: 100%;
 }
 
+.google-login-button:hover {
+  background: #eff6ff !important;
+  border-color: #2067be !important;
+}
+
+:host ::ng-deep .google-login-button:hover {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #2563eb !important;
+}
 /* User profile */
 
 .user-profile {
