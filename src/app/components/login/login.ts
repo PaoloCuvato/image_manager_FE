@@ -1,15 +1,24 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+
 import { Auth } from '../../services/auth';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [],
+  imports: [
+    FormsModule
+  ],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
 export class Login {
+
+  isRegister = false;
+
+  email = '';
+  password = '';
 
   constructor(
     private authService: Auth,
@@ -24,4 +33,11 @@ export class Login {
       console.error('Errore durante il login Google:', error);
     }
   }
+
+  toggleMode(): void {
+    this.isRegister = !this.isRegister;
+    this.email = '';
+    this.password = '';
+  }
+
 }

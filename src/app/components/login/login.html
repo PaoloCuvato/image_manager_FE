@@ -1,16 +1,90 @@
+
 <div class="login-page">
 
   <div class="login-card">
 
-    <h1>ImageManager</h1>
+    <div class="login-header">
+      <div class="brand-icon">
+        <i class="pi pi-images"></i>
+      </div>
 
-    <p>Accedi al tuo workspace</p>
+      <h1>ImageManager</h1>
 
-    <button (click)="loginWithGoogle()">
+      <p>
+        {{ isRegister
+          ? 'Create your account'
+          : 'Welcome back! Sign in to your workspace'
+        }}
+      </p>
+    </div>
+
+    <form (ngSubmit)="isRegister ? null : null">
+
+      <div class="form-field">
+        <label for="email">Email</label>
+
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Enter your email"
+          required
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="password">Password</label>
+
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Enter your password"
+          required
+        />
+      </div>
+
+      <button type="submit" class="login-button" disabled>
+        {{ isRegister ? 'Create account' : 'Sign in' }}
+      </button>
+
+    </form>
+
+    <div class="separator">
+      <span>OR</span>
+    </div>
+
+    <button
+      type="button"
+      class="google-button"
+      (click)="loginWithGoogle()"
+    >
       <i class="pi pi-google"></i>
-      Login via Google
+      Continue with Google
     </button>
+
+    <div class="login-footer">
+
+      <span>
+        {{ isRegister
+          ? 'Already have an account?'
+          : "Don't have an account?"
+        }}
+      </span>
+
+      <button
+        type="button"
+        class="text-button"
+        (click)="toggleMode()"
+      >
+        {{ isRegister ? 'Sign in' : 'Create account' }}
+      </button>
+
+    </div>
 
   </div>
 
 </div>
+e il c

@@ -1,7 +1,9 @@
 
 import { Component, EventEmitter, Output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AsyncPipe } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
+
 import { Auth } from '../../services/auth';
 
 @Component({
@@ -10,6 +12,7 @@ import { Auth } from '../../services/auth';
   imports: [
     RouterLink,
     RouterLinkActive,
+    AsyncPipe,
     ButtonModule
   ],
   templateUrl: './sidebar.html',
@@ -19,17 +22,18 @@ export class Sidebar {
 
   @Output() close = new EventEmitter<void>();
 
-  constructor(private authService: Auth) {}
+  imageLoadError = false;
+
+  constructor(
+    public authService: Auth
+  ) {}
 
   closeSidebar(): void {
     this.close.emit();
   }
 
-  async loginWithGoogle(): Promise<void> {
-    try {
-      await this.authService.loginWithGoogle();
-    } catch (error) {
-      console.error('Errore durante il login Google:', error);
-    }
+  onImageError(): void {
+    this.imageLoadError = true;
   }
+
 }
