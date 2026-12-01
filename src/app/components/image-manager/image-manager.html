@@ -60,7 +60,7 @@
     <div class="library-header">
       <div>
         <h2>Your image library</h2>
-        <p>Select the images you want to use in your workspace.</p>
+        <p>Select the images you want to use in your workspace.if you want to see more detail about the images,double click on them.</p>
       </div>
 
       <div class="selection-counter">
@@ -84,6 +84,7 @@
                 [src]="image.previewUrl"
                 [alt]="image.name"
                 (dblclick)="openDetails(image)"
+                (click)="toggleImage(image.id)"
                 title="Double click to view details">
 
               <div class="image-selection">
