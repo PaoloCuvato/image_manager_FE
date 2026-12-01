@@ -5,12 +5,13 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { Auth } from '../../services/auth';
+import { NotificationService } from '../../services/notification';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [
-    FormsModule
+    FormsModule,
   ],
   templateUrl: './login.html',
   styleUrl: './login.css',
@@ -27,7 +28,8 @@ export class Login {
 
   constructor(
     private authService: Auth,
-    private router: Router
+    private router: Router,
+    private notification: NotificationService
   ) {}
 
   async submitCredentials(): Promise<void> {
@@ -51,7 +53,9 @@ export class Login {
         this.isRegister = false;
         this.password = '';
 
-        this.errorMessage = 'Account created successfully. You can now sign in.';
+        this.notification.success(
+          'Account created successfully. You can now sign in.'
+        );
 
       } else {
 
@@ -59,6 +63,8 @@ export class Login {
           this.email,
           this.password
         );
+
+        this.notification.success('Login successful!');
 
         await this.router.navigate(['/home']);
 
@@ -74,6 +80,8 @@ export class Login {
       } else {
         this.errorMessage = 'An unexpected error occurred.';
       }
+
+      this.notification.error(this.errorMessage);
 
     } finally {
       this.isLoading = false;
@@ -94,6 +102,8 @@ export class Login {
 
       await this.authService.loginWithGoogle();
 
+      this.notification.success('Google login successful!');
+
       await this.router.navigate(['/home']);
 
     } catch (error) {
@@ -101,6 +111,8 @@ export class Login {
       console.error('Google login error:', error);
 
       this.errorMessage = 'Google login failed. Please try again.';
+
+      this.notification.error(this.errorMessage);
 
     } finally {
       this.isLoading = false;

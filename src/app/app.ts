@@ -6,13 +6,14 @@ import { Sidebar } from './components/sidebar/sidebar';
 
 import { Auth as FirebaseAuth } from '@angular/fire/auth';
 import { onAuthStateChanged } from 'firebase/auth';
-
+import { ToastModule } from 'primeng/toast';
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [
     Sidebar,
-    RouterOutlet
+    RouterOutlet,
+    ToastModule
   ],
   templateUrl: './app.html',
   styleUrl: './app.css',

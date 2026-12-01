@@ -14,6 +14,7 @@ import {
 } from '@angular/platform-browser';
 
 import { providePrimeNG } from 'primeng/config';
+import { MessageService } from 'primeng/api';
 import Aura from '@primeuix/themes/aura';
 
 import { routes } from './app.routes';
@@ -66,6 +67,8 @@ export const appConfig: ApplicationConfig = {
       },
       ripple: true
     }),
+
+    MessageService,
 
     provideFirebaseApp(() => initializeApp(firebaseConfig)),
 
