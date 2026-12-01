@@ -2,10 +2,19 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
+import { Ai } from './ai';
+import type { ImageAnalysis } from './ai';
+
 export type ImageStatus =
   | 'waiting'
   | 'preparing'
   | 'ready'
+  | 'error';
+
+export type AiStatus =
+  | 'waiting'
+  | 'analyzing'
+  | 'completed'
   | 'error';
 
 export interface ManagedImage {
@@ -19,6 +28,10 @@ export interface ManagedImage {
   errorMessage?: string;
   description: string;
   addedAt: number;
+
+  aiStatus: AiStatus;
+  aiResult?: ImageAnalysis;
+  aiError?: string;
 }
 
 @Injectable({
@@ -30,13 +43,17 @@ export class ImageManagerService {
 
   images$ = this.imagesSubject.asObservable();
 
+  constructor(private aiService: Ai) {}
+
   get images(): ManagedImage[] {
     return this.imagesSubject.value;
   }
 
   addImages(files: File[]): void {
     const newImages: ManagedImage[] = files
-      .filter(file => file.type.startsWith('image/'))
+      .filter(file =>
+        ['image/jpeg', 'image/png'].includes(file.type)
+      )
       .map(file => ({
         id: crypto.randomUUID(),
         file,
@@ -46,7 +63,8 @@ export class ImageManagerService {
         progress: 0,
         status: 'waiting',
         description: '',
-        addedAt: Date.now()
+        addedAt: Date.now(),
+        aiStatus: 'waiting'
       }));
 
     this.imagesSubject.next([
@@ -105,6 +123,8 @@ export class ImageManagerService {
           status: 'ready'
         });
 
+        this.analyzeImage(image);
+
         resolve();
       };
 
@@ -118,6 +138,31 @@ export class ImageManagerService {
       };
 
       reader.readAsArrayBuffer(image.file);
+    });
+  }
+
+  private analyzeImage(image: ManagedImage): void {
+    this.updateImage(image.id, {
+      aiStatus: 'analyzing',
+      aiError: undefined
+    });
+
+    this.aiService.analyzeImage(image.file).subscribe({
+      next: (result: ImageAnalysis) => {
+        this.updateImage(image.id, {
+          aiStatus: 'completed',
+          aiResult: result,
+          description: result.description
+        });
+      },
+      error: (error: unknown) => {
+        console.error('Image analysis failed:', error);
+
+        this.updateImage(image.id, {
+          aiStatus: 'error',
+          aiError: 'Unable to analyze this image.'
+        });
+      }
     });
   }
 

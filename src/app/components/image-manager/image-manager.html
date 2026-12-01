@@ -3,7 +3,6 @@
 
   <div class="page-header">
     <h1>Select your images</h1>
-
     <p>
       Select the images you want to send to your clients.
       Your selection will be saved automatically, so you can move to the next section whenever you're ready.
@@ -18,13 +17,11 @@
     (drop)="onDrop($event)">
 
     <div class="upload-content">
-
       <div class="upload-icon">
         <i class="pi pi-cloud-upload"></i>
       </div>
 
       <h2>Upload your images</h2>
-
       <p>Drag and drop your images here or browse your computer.</p>
 
       <label class="upload-button">
@@ -33,54 +30,34 @@
 
         <input
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png"
           multiple
           hidden
           (change)="onFilesSelected($event)">
       </label>
-
     </div>
-
   </section>
 
   <section class="library-section">
 
     <div class="upload-summary">
-
       <div class="upload-summary-header">
         <h3>Upload queue</h3>
-
-        <span>
-          {{ totalImages }} images
-        </span>
+        <span>{{ totalImages }} images</span>
       </div>
 
       <div class="upload-summary-stats">
-
-        <span class="queue-ready">
-          {{ readyCount }} completed
-        </span>
-
-        <span class="queue-preparing">
-          {{ preparingCount }} preparing
-        </span>
-
-        <span class="queue-waiting">
-          {{ waitingCount }} waiting
-        </span>
+        <span class="queue-ready">{{ readyCount }} completed</span>
+        <span class="queue-preparing">{{ preparingCount }} preparing</span>
+        <span class="queue-waiting">{{ waitingCount }} waiting</span>
 
         @if (errorCount > 0) {
-          <span class="queue-error">
-            {{ errorCount }} errors
-          </span>
+          <span class="queue-error">{{ errorCount }} errors</span>
         }
-
       </div>
-
     </div>
 
     <div class="library-header">
-
       <div>
         <h2>Your image library</h2>
         <p>Select the images you want to use in your workspace.</p>
@@ -89,7 +66,6 @@
       <div class="selection-counter">
         {{ selectedCount }} selected
       </div>
-
     </div>
 
     @if (images$ | async; as images) {
@@ -122,25 +98,19 @@
                 class="delete-button"
                 aria-label="Delete image"
                 (click)="removeImage(image.id)">
-
                 <i class="pi pi-trash"></i>
-
               </button>
 
             </div>
 
             <div class="image-info">
-
               <span class="image-name" [title]="image.name">
                 {{ image.name }}
               </span>
 
               @if (image.selected) {
-                <span class="selected-label">
-                  Selected
-                </span>
+                <span class="selected-label">Selected</span>
               }
-
             </div>
 
             <div class="image-progress">
@@ -165,14 +135,12 @@
               </div>
 
               <div class="progress-track">
-
                 <div
                   class="progress-fill"
                   [class.progress-ready]="image.status === 'ready'"
                   [class.progress-error]="image.status === 'error'"
                   [style.width.%]="image.progress">
                 </div>
-
               </div>
 
               @if (image.errorMessage) {
@@ -181,26 +149,34 @@
                 </p>
               }
 
-            </div>
+              <small class="analysis-status">
+                @if (image.aiStatus === 'waiting') {
+                  Waiting
+                } @else if (image.aiStatus === 'analyzing') {
+                  <i class="pi pi-spin pi-spinner"></i>
+                  Analyzing...
+                } @else if (image.aiStatus === 'completed') {
+                  <i class="pi pi-check-circle"></i>
+                  Completed
+                } @else if (image.aiStatus === 'error') {
+                  Unavailable
+                }
+              </small>
 
+            </div>
           </div>
 
         } @empty {
 
           <div class="empty-library">
-
             <i class="pi pi-images"></i>
-
             <h3>No images yet</h3>
-
             <p>Upload your first images to get started.</p>
-
           </div>
 
         }
 
       </div>
-
     }
 
   </section>
@@ -220,80 +196,220 @@
           class="modal-close"
           aria-label="Close details"
           (click)="closeDetails()">
-
           <i class="pi pi-times"></i>
-
         </button>
 
+        <!-- IMAGE LEFT -->
         <div class="modal-image">
-
           <img
             [src]="image.previewUrl"
             [alt]="image.name">
-
         </div>
 
-
+        <!-- INFORMATION RIGHT -->
         <div class="modal-details">
 
           <h2>Image details</h2>
 
-          <div class="details-grid">
+          <!-- TAGS -->
+          @if (image.aiStatus === 'completed') {
 
-            <div class="detail-item">
-              <span>Name</span>
-              <strong>{{ image.name }}</strong>
+            @if (image.aiResult; as result) {
+
+              <div class="product-tags">
+
+                @if (result.isFashion) {
+
+                  <p-tag
+                    [value]="result.category"
+                    styleClass="custom-tag category-tag">
+                  </p-tag>
+
+                  @for (tag of result.tags; track tag) {
+                    <p-tag
+                      [value]="tag"
+                      styleClass="custom-tag">
+                    </p-tag>
+                  }
+
+                } @else {
+
+                  <p-tag
+                    value="Unclassified"
+                    styleClass="custom-tag">
+                  </p-tag>
+
+                }
+
+              </div>
+
+            }
+
+          } @else if (image.aiStatus === 'analyzing') {
+
+            <div class="analysis-message">
+              <i class="pi pi-spin pi-spinner"></i>
+              Analyzing image...
             </div>
 
-            <div class="detail-item">
-              <span>Description</span>
-              <strong>{{ image.description || 'No description available' }}</strong>
+          } @else if (image.aiStatus === 'error') {
+
+            <div class="analysis-message analysis-error">
+              Information unavailable
             </div>
 
-            <div class="detail-item">
-              <span>Type</span>
-              <strong>{{ imageType }}</strong>
+          } @else {
+
+            <div class="analysis-message">
+              Waiting for information...
             </div>
 
-            <div class="detail-item">
-              <span>Size</span>
-              <strong>{{ imageSize }}</strong>
-            </div>
+          }
 
-            <div class="detail-item">
-              <span>Dimensions</span>
-              <strong>{{ imageDimensions }}</strong>
-            </div>
+          <!-- DESCRIPTION -->
+          <div class="detail-section description-section">
 
-            <div class="detail-item">
-              <span>Date taken</span>
-              <strong>{{ imageDateTaken }}</strong>
-            </div>
+            <h3>Description</h3>
 
-            <div class="detail-item">
-              <span>Camera manufacturer</span>
-              <strong>{{ cameraMake }}</strong>
-            </div>
+            <p>
+              {{ image.description || 'No description available' }}
+            </p>
 
-            <div class="detail-item">
-              <span>Camera model</span>
-              <strong>{{ cameraModel }}</strong>
-            </div>
+          </div>
 
-            <div class="detail-item">
-              <span>Last modified</span>
-              <strong>{{ imageDate }}</strong>
-            </div>
+          <!-- PRODUCT ATTRIBUTES -->
+          @if (image.aiStatus === 'completed') {
 
-            <div class="detail-item">
-              <span>Added to library</span>
-              <strong>{{ imageAddedDate }}</strong>
+            @if (image.aiResult; as result) {
+
+              @if (result.isFashion) {
+
+                <div class="detail-section product-section">
+
+                  <h3>Product information</h3>
+
+                  <div class="details-grid">
+
+                    <div class="detail-item">
+                      <span>Category</span>
+                      <strong>{{ result.category }}</strong>
+                    </div>
+
+                    <div class="detail-item">
+                      <span>Colors</span>
+                      <div class="attribute-tags">
+                        @for (color of result.attributes.colors; track color) {
+                          <p-tag
+                            [value]="color"
+                            styleClass="custom-tag color-tag">
+                          </p-tag>
+                        }
+                      </div>
+                    </div>
+
+                    <div class="detail-item">
+                      <span>Materials</span>
+                      <div class="attribute-tags">
+                        @for (material of result.attributes.materials; track material) {
+                          <p-tag
+                            [value]="material"
+                            styleClass="custom-tag material-tag">
+                          </p-tag>
+                        }
+                      </div>
+                    </div>
+
+                    <div class="detail-item">
+                      <span>Patterns</span>
+                      <div class="attribute-tags">
+                        @for (pattern of result.attributes.patterns; track pattern) {
+                          <p-tag
+                            [value]="pattern"
+                            styleClass="custom-tag pattern-tag">
+                          </p-tag>
+                        }
+                      </div>
+                    </div>
+
+                    <div class="detail-item">
+                      <span>Style</span>
+                      <div class="attribute-tags">
+                        @for (style of result.attributes.style; track style) {
+                          <p-tag
+                            [value]="style"
+                            styleClass="custom-tag style-tag">
+                          </p-tag>
+                        }
+                      </div>
+                    </div>
+
+                  </div>
+
+                </div>
+
+              }
+
+            }
+
+          }
+
+          <!-- FILE INFORMATION -->
+          <div class="detail-section file-section">
+
+            <h3>File information</h3>
+
+            <div class="details-grid">
+
+              <div class="detail-item">
+                <span>Name</span>
+                <strong>{{ image.name }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Type</span>
+                <strong>{{ imageType }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Size</span>
+                <strong>{{ imageSize }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Dimensions</span>
+                <strong>{{ imageDimensions }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Date taken</span>
+                <strong>{{ imageDateTaken }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Camera manufacturer</span>
+                <strong>{{ cameraMake }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Camera model</span>
+                <strong>{{ cameraModel }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Last modified</span>
+                <strong>{{ imageDate }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Added to library</span>
+                <strong>{{ imageAddedDate }}</strong>
+              </div>
+
             </div>
 
           </div>
 
         </div>
-
 
       </div>
 

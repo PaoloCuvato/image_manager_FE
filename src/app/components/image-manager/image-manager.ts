@@ -1,8 +1,8 @@
-
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import * as exifr from 'exifr';
+import { TagModule } from 'primeng/tag';
 
 import {
   ImageManagerService,
@@ -12,7 +12,7 @@ import {
 @Component({
   selector: 'app-image-manager',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule,TagModule],
   templateUrl: './image-manager.html',
   styleUrl: './image-manager.css',
 })
@@ -23,6 +23,8 @@ export class ImageManager {
   images$: Observable<ManagedImage[]>;
   isDragging = false;
 
+  private imagesSubscription: Subscription;
+
   imageWidth = 0;
   imageHeight = 0;
 
@@ -32,6 +34,24 @@ export class ImageManager {
 
   constructor(public imageManager: ImageManagerService) {
     this.images$ = imageManager.images$;
+
+    this.imagesSubscription = this.images$.subscribe(images => {
+      if (!this.selectedImage) {
+        return;
+      }
+
+      const updatedImage = images.find(
+        image => image.id === this.selectedImage?.id
+      );
+
+      if (updatedImage) {
+        this.selectedImage = updatedImage;
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.imagesSubscription.unsubscribe();
   }
 
   onFilesSelected(event: Event): void {
