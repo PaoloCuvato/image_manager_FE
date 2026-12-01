@@ -45,6 +45,16 @@
           <button
             pButton
             type="button"
+            label="Delete Selected"
+            icon="pi pi-trash"
+            severity="danger"
+            class="delete-client-button"
+            (click)="deleteSelectedClients()">
+          </button>
+
+          <button
+            pButton
+            type="button"
             icon="pi pi-times"
             class="clear-button"
             [text]="true"
