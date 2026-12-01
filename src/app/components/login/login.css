@@ -179,3 +179,24 @@
     padding: 28px 22px;
   }
 }
+
+.login-message {
+  margin: 0 0 18px;
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.login-message.success-message {
+  background: #f0fdf4;
+  color: #16a34a;
+}
+
+.login-button:disabled,
+.google-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

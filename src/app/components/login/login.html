@@ -4,6 +4,7 @@
   <div class="login-card">
 
     <div class="login-header">
+
       <div class="brand-icon">
         <i class="pi pi-images"></i>
       </div>
@@ -16,11 +17,13 @@
           : 'Welcome back! Sign in to your workspace'
         }}
       </p>
+
     </div>
 
-    <form (ngSubmit)="isRegister ? null : null">
+    <form (ngSubmit)="submitCredentials()">
 
       <div class="form-field">
+
         <label for="email">Email</label>
 
         <input
@@ -29,11 +32,14 @@
           name="email"
           [(ngModel)]="email"
           placeholder="Enter your email"
+          autocomplete="email"
           required
         />
+
       </div>
 
       <div class="form-field">
+
         <label for="password">Password</label>
 
         <input
@@ -42,12 +48,33 @@
           name="password"
           [(ngModel)]="password"
           placeholder="Enter your password"
+          [attr.autocomplete]="isRegister ? 'new-password' : 'current-password'"
           required
+          minlength="8"
+          maxlength="72"
         />
+
       </div>
 
-      <button type="submit" class="login-button" disabled>
-        {{ isRegister ? 'Create account' : 'Sign in' }}
+      @if (errorMessage) {
+        <p
+          class="login-message"
+          [class.success-message]="!isRegister && errorMessage.includes('successfully')"
+        >
+          {{ errorMessage }}
+        </p>
+      }
+
+      <button
+        type="submit"
+        class="login-button"
+        [disabled]="isLoading || !email || !password"
+      >
+        @if (isLoading) {
+          Please wait...
+        } @else {
+          {{ isRegister ? 'Create account' : 'Sign in' }}
+        }
       </button>
 
     </form>
@@ -60,6 +87,7 @@
       type="button"
       class="google-button"
       (click)="loginWithGoogle()"
+      [disabled]="isLoading"
     >
       <i class="pi pi-google"></i>
       Continue with Google
@@ -78,6 +106,7 @@
         type="button"
         class="text-button"
         (click)="toggleMode()"
+        [disabled]="isLoading"
       >
         {{ isRegister ? 'Sign in' : 'Create account' }}
       </button>
@@ -87,4 +116,3 @@
   </div>
 
 </div>
-e il c
