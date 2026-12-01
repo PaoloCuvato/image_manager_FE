@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+
+import { Component, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable, Subscription } from 'rxjs';
 import * as exifr from 'exifr';
@@ -6,13 +7,13 @@ import { TagModule } from 'primeng/tag';
 
 import {
   ImageManagerService,
-  ManagedImage
+  ManagedImage,
 } from '../../services/image-manager';
 
 @Component({
   selector: 'app-image-manager',
   standalone: true,
-  imports: [CommonModule,TagModule],
+  imports: [CommonModule, TagModule],
   templateUrl: './image-manager.html',
   styleUrl: './image-manager.css',
 })
@@ -32,7 +33,11 @@ export class ImageManager {
   cameraMake = 'Not available';
   cameraModel = 'Not available';
 
-  constructor(public imageManager: ImageManagerService) {
+  constructor(
+    public imageManager: ImageManagerService,
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone
+  ) {
     this.images$ = imageManager.images$;
 
     this.imagesSubscription = this.images$.subscribe(images => {
@@ -46,12 +51,20 @@ export class ImageManager {
 
       if (updatedImage) {
         this.selectedImage = updatedImage;
+        this.cdr.detectChanges();
       }
     });
   }
 
   ngOnDestroy(): void {
     this.imagesSubscription.unsubscribe();
+  }
+
+  private updateView(callback: () => void): void {
+    this.ngZone.run(() => {
+      callback();
+      this.cdr.detectChanges();
+    });
   }
 
   onFilesSelected(event: Event): void {
@@ -99,66 +112,104 @@ export class ImageManager {
   openDetails(image: ManagedImage): void {
     this.selectedImage = image;
 
-    this.loadImageDimensions(image);
-    this.loadExifMetadata(image);
-  }
-
-  closeDetails(): void {
-    this.selectedImage = null;
     this.imageWidth = 0;
     this.imageHeight = 0;
 
     this.imageDateTaken = 'Not available';
     this.cameraMake = 'Not available';
     this.cameraModel = 'Not available';
+
+    this.cdr.detectChanges();
+
+    this.loadImageDimensions(image);
+    this.loadExifMetadata(image);
+  }
+
+  closeDetails(): void {
+    this.selectedImage = null;
+
+    this.imageWidth = 0;
+    this.imageHeight = 0;
+
+    this.imageDateTaken = 'Not available';
+    this.cameraMake = 'Not available';
+    this.cameraModel = 'Not available';
+
+    this.cdr.detectChanges();
   }
 
   private loadImageDimensions(image: ManagedImage): void {
     const imageElement = new Image();
 
     imageElement.onload = () => {
-      if (this.selectedImage?.id === image.id) {
+      if (this.selectedImage?.id !== image.id) {
+        return;
+      }
+
+      this.updateView(() => {
         this.imageWidth = imageElement.naturalWidth;
         this.imageHeight = imageElement.naturalHeight;
-      }
+      });
     };
 
     imageElement.onerror = () => {
-      this.imageWidth = 0;
-      this.imageHeight = 0;
+      if (this.selectedImage?.id !== image.id) {
+        return;
+      }
+
+      this.updateView(() => {
+        this.imageWidth = 0;
+        this.imageHeight = 0;
+      });
     };
 
     imageElement.src = image.previewUrl;
   }
 
   private async loadExifMetadata(image: ManagedImage): Promise<void> {
-    this.imageDateTaken = 'Not available';
-    this.cameraMake = 'Not available';
-    this.cameraModel = 'Not available';
+    this.updateView(() => {
+      this.imageDateTaken = 'Not available';
+      this.cameraMake = 'Not available';
+      this.cameraModel = 'Not available';
+    });
 
     try {
       const metadata = await exifr.parse(image.file);
 
-      if (this.selectedImage?.id !== image.id || !metadata) {
+      if (this.selectedImage?.id !== image.id) {
         return;
       }
 
-      const dateValue =
-        metadata.DateTimeOriginal ?? metadata.CreateDate;
-
-      if (dateValue) {
-        const date = new Date(dateValue);
-
-        if (!isNaN(date.getTime())) {
-          this.imageDateTaken = date.toLocaleString();
+      this.updateView(() => {
+        if (!metadata) {
+          return;
         }
-      }
 
-      this.cameraMake = metadata.Make || 'Not available';
-      this.cameraModel = metadata.Model || 'Not available';
+        const dateValue =
+          metadata.DateTimeOriginal ?? metadata.CreateDate;
+
+        if (dateValue) {
+          const date = new Date(dateValue);
+
+          if (!isNaN(date.getTime())) {
+            this.imageDateTaken = date.toLocaleString();
+          }
+        }
+
+        this.cameraMake = metadata.Make || 'Not available';
+        this.cameraModel = metadata.Model || 'Not available';
+      });
 
     } catch (error) {
       console.error('Error reading EXIF metadata:', error);
+
+      if (this.selectedImage?.id === image.id) {
+        this.updateView(() => {
+          this.imageDateTaken = 'Not available';
+          this.cameraMake = 'Not available';
+          this.cameraModel = 'Not available';
+        });
+      }
     }
   }
 
