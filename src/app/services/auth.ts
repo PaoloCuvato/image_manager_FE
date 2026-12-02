@@ -1,8 +1,7 @@
-
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
-
+import { environment } from '../../enviroment';
 import {
   Auth as FirebaseAuth,
   GoogleAuthProvider,
@@ -47,7 +46,7 @@ export class Auth {
   private firebaseAuth = inject(FirebaseAuth);
   private http = inject(HttpClient);
 
-  private readonly apiUrl = 'http://localhost:3000';
+  private readonly apiUrl = environment.apiUrl;
 
   private userSubject = new BehaviorSubject<AppUser | null>(null);
 

@@ -1,10 +1,9 @@
-
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable } from 'rxjs';
-
+import { environment } from '../../enviroment';
 export interface Customer {
   id: number;
   firstName: string;
@@ -31,7 +30,7 @@ export class CustomersService {
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID);
 
-  private readonly apiUrl = 'http://localhost:3000/customers';
+  private readonly apiUrl = `${environment.apiUrl}/customers`;
 
   private getHeaders(): HttpHeaders {
     let token: string | null = null;

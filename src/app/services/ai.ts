@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../enviroment';
 
 export interface ImageAnalysis {
   isFashion: boolean;
@@ -20,7 +21,7 @@ export interface ImageAnalysis {
 })
 export class Ai {
 
-  private readonly apiUrl = 'http://localhost:3000/ai';
+  private readonly apiUrl = `${environment.apiUrl}/ai`;
 
   constructor(private http: HttpClient) {}
 

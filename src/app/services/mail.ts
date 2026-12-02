@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable } from 'rxjs';
-
+import { environment } from '../../enviroment';
 @Injectable({
   providedIn: 'root',
 })
@@ -11,7 +11,7 @@ export class MailService {
   private http = inject(HttpClient);
   private platformId = inject(PLATFORM_ID);
 
-  private readonly apiUrl = 'http://localhost:3000/mail/send';
+  private readonly apiUrl = `${environment.apiUrl}/mail/send`;
 
   sendEmail(
     recipients: string[],
