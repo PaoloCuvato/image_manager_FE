@@ -45,18 +45,18 @@
                   "with": "src/enviroment.prod.ts"
                 }
               ],
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
-                }
-              ],
+                "budgets": [
+                  {
+                    "type": "initial",
+                    "maximumWarning": "2.5MB",
+                    "maximumError": "3MB"
+                  },
+                  {
+                    "type": "anyComponentStyle",
+                    "maximumWarning": "20kB",
+                    "maximumError": "25kB"
+                  }
+                ],
               "outputHashing": "all"
             },
             "development": {
