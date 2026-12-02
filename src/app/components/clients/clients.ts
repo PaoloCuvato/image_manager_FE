@@ -5,7 +5,10 @@ import {
   afterNextRender,
   ChangeDetectorRef
 } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import {
+  CommonModule,
+  isPlatformBrowser
+} from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PLATFORM_ID } from '@angular/core';
 import { forkJoin } from 'rxjs';
@@ -14,12 +17,18 @@ import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
 
 import {
   CreateCustomer,
   Customer,
   CustomersService
 } from '../../services/customers';
+
+import {
+  ImageManagerService,
+  ManagedImage
+} from '../../services/image-manager';
 
 @Component({
   selector: 'app-clients',
@@ -30,7 +39,8 @@ import {
     TableModule,
     ButtonModule,
     DialogModule,
-    InputTextModule
+    InputTextModule,
+    TextareaModule
   ],
   templateUrl: './clients.html',
   styleUrl: './clients.css'
@@ -38,8 +48,24 @@ import {
 export class Clients {
 
   private customersService = inject(CustomersService);
+  private imageManager = inject(ImageManagerService);
   private platformId = inject(PLATFORM_ID);
   private cdr = inject(ChangeDetectorRef);
+
+  showAddDialog = false;
+  showEmailDialog = false;
+
+  emailSubject = 'Le tue immagini sono pronte';
+
+  emailMessage = `Buongiorno,
+
+ti inviamo in allegato le immagini che abbiamo preparato per te.
+
+Per qualsiasi informazione o richiesta, non esitare a contattarci.
+
+Grazie e buona giornata!`;
+
+  selectedEmailImages: ManagedImage[] = [];
 
   mockClients: Customer[] = [
     {
@@ -74,8 +100,6 @@ export class Clients {
   clients: Customer[] = [...this.mockClients];
 
   selectedClients: Customer[] = [];
-
-  showAddDialog = false;
 
   newClient: CreateCustomer = this.emptyClient();
 
@@ -166,7 +190,53 @@ export class Clients {
       return;
     }
 
-    console.log('Selected clients:', this.selectedClients);
+    this.selectedEmailImages =
+      this.imageManager.getSelectedImages();
+
+    this.emailSubject = 'Le tue immagini sono pronte';
+
+    this.emailMessage = `Buongiorno,
+
+ti inviamo in allegato le immagini che abbiamo preparato per te.
+
+Per qualsiasi informazione o richiesta, non esitare a contattarci.
+
+Grazie e buona giornata!`;
+
+    this.showEmailDialog = true;
+  }
+
+  removeEmailImage(imageId: string): void {
+    this.selectedEmailImages =
+      this.selectedEmailImages.filter(
+        image => image.id !== imageId
+      );
+  }
+
+  sendComposedEmail(): void {
+    if (
+      !this.emailSubject.trim() ||
+      !this.emailMessage.trim() ||
+      this.selectedClients.length === 0 ||
+      this.selectedEmailImages.length === 0
+    ) {
+      return;
+    }
+
+    const emailData = {
+      recipients: this.selectedClients.map(
+        client => client.email
+      ),
+      subject: this.emailSubject.trim(),
+      message: this.emailMessage.trim(),
+      attachments: this.selectedEmailImages.map(
+        image => image.file
+      )
+    };
+
+    console.log('Email data:', emailData);
+
+    this.showEmailDialog = false;
   }
 
   deleteSelectedClients(): void {

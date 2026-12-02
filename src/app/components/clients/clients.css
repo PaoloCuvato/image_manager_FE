@@ -383,3 +383,134 @@
     font-size: 25px;
   }
 }
+
+/* Email compose dialog */
+
+.email-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  color: #1e293b;
+  background: #ffffff;
+}
+
+.email-form .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.email-form .form-field label {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.email-form input,
+.email-form textarea {
+  width: 100%;
+  color: #1e293b;
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.email-form textarea {
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.recipient-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.recipient-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 12px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 13px;
+}
+
+.recipient-chip span {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.email-attachments {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.email-attachment {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.email-attachment img {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.attachment-info {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.attachment-info strong {
+  overflow: hidden;
+  color: #1e293b;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-info span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.no-attachments {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  color: #64748b;
+  background: #f8fafc;
+  font-size: 13px;
+}
+
+.no-attachments i {
+  font-size: 20px;
+}
+
+.attachments-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

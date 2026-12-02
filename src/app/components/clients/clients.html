@@ -72,8 +72,7 @@
       [rowHover]="true"
       [paginator]="true"
       [rows]="8"
-      [showCurrentPageReport]="true"
-      >
+      [showCurrentPageReport]="true">
 
       <ng-template #header>
         <tr>
@@ -137,6 +136,8 @@
     </p-table>
 
   </section>
+
+  <!-- Add Client Dialog -->
 
   <p-dialog
     header="Add new client"
@@ -215,8 +216,152 @@
         label="Add Client"
         icon="pi pi-plus"
         (click)="addClient()"
-        [disabled]="!newClient.firstName.trim() || !newClient.lastName.trim() || !newClient.email.trim()">
+        [disabled]="
+          !newClient.firstName.trim() ||
+          !newClient.lastName.trim() ||
+          !newClient.email.trim()
+        ">
       </button>
+    </ng-template>
+
+  </p-dialog>
+
+  <!-- Compose Email Dialog -->
+
+  <p-dialog
+    header="Compose Email"
+    [(visible)]="showEmailDialog"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{ width: '750px', maxWidth: '95vw' }"
+    styleClass="client-dialog email-dialog">
+
+    <div class="email-form">
+
+      <!-- Recipients -->
+
+      <div class="form-field">
+        <label>Recipients</label>
+
+        <div class="recipient-list">
+
+          @for (client of selectedClients; track client.id) {
+            <div class="recipient-chip">
+              <strong>
+                {{ client.firstName }} {{ client.lastName }}
+              </strong>
+
+              <span>{{ client.email }}</span>
+            </div>
+          }
+
+        </div>
+      </div>
+
+      <!-- Subject -->
+
+      <div class="form-field">
+        <label for="emailSubject">Subject</label>
+
+        <input
+          pInputText
+          id="emailSubject"
+          [(ngModel)]="emailSubject"
+          placeholder="Enter email subject">
+      </div>
+
+      <!-- Email Message -->
+
+      <div class="form-field">
+        <label for="emailMessage">Message</label>
+
+        <textarea
+          pTextarea
+          id="emailMessage"
+          [(ngModel)]="emailMessage"
+          [rows]="12"
+          [autoResize]="true"
+          placeholder="Write your email message">
+        </textarea>
+      </div>
+
+      <!-- Attachments -->
+
+      <div class="form-field">
+        <div class="attachments-header">
+          <label>
+            Attachments ({{ selectedEmailImages.length }})
+          </label>
+        </div>
+
+        <div class="email-attachments">
+
+          @for (image of selectedEmailImages; track image.id) {
+            <div class="email-attachment">
+
+              <img
+                [src]="image.previewUrl"
+                [alt]="image.name">
+
+              <div class="attachment-info">
+                <strong>{{ image.name }}</strong>
+
+                <span>
+                  {{ (image.file.size / 1024 / 1024).toFixed(2) }} MB
+                </span>
+              </div>
+
+              <button
+                pButton
+                type="button"
+                icon="pi pi-times"
+                severity="secondary"
+                [text]="true"
+                [rounded]="true"
+                aria-label="Remove attachment"
+                (click)="removeEmailImage(image.id)">
+              </button>
+
+            </div>
+          }
+
+          @if (selectedEmailImages.length === 0) {
+            <div class="no-attachments">
+              <i class="pi pi-image"></i>
+              <span>No images selected</span>
+            </div>
+          }
+
+        </div>
+      </div>
+
+    </div>
+
+    <ng-template #footer>
+
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (click)="showEmailDialog = false">
+      </button>
+
+      <button
+        pButton
+        type="button"
+        label="Send Email"
+        icon="pi pi-send"
+        [disabled]="
+          !emailSubject.trim() ||
+          !emailMessage.trim() ||
+          selectedEmailImages.length === 0
+        "
+        (click)="sendComposedEmail()">
+      </button>
+
     </ng-template>
 
   </p-dialog>
