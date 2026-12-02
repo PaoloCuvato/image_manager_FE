@@ -18,6 +18,8 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
 
 import {
   CreateCustomer,
@@ -30,6 +32,8 @@ import {
   ManagedImage
 } from '../../services/image-manager';
 
+import { MailService } from '../../services/mail';
+
 @Component({
   selector: 'app-clients',
   standalone: true,
@@ -40,8 +44,10 @@ import {
     ButtonModule,
     DialogModule,
     InputTextModule,
-    TextareaModule
+    TextareaModule,
+    ToastModule
   ],
+  providers: [MessageService],
   templateUrl: './clients.html',
   styleUrl: './clients.css'
 })
@@ -49,6 +55,8 @@ export class Clients {
 
   private customersService = inject(CustomersService);
   private imageManager = inject(ImageManagerService);
+  private mailService = inject(MailService);
+  private messageService = inject(MessageService);
   private platformId = inject(PLATFORM_ID);
   private cdr = inject(ChangeDetectorRef);
 
@@ -220,23 +228,62 @@ Grazie e buona giornata!`;
       this.selectedClients.length === 0 ||
       this.selectedEmailImages.length === 0
     ) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Attenzione',
+        detail: 'Inserisci oggetto, messaggio e seleziona almeno un’immagine.',
+        life: 4000
+      });
+
       return;
     }
 
-    const emailData = {
-      recipients: this.selectedClients.map(
-        client => client.email
-      ),
-      subject: this.emailSubject.trim(),
-      message: this.emailMessage.trim(),
-      attachments: this.selectedEmailImages.map(
-        image => image.file
-      )
-    };
+    const recipients = this.selectedClients.map(
+      client => client.email
+    );
 
-    console.log('Email data:', emailData);
+    const attachments = this.selectedEmailImages.map(
+      image => image.file
+    );
 
-    this.showEmailDialog = false;
+    this.mailService.sendEmail(
+      recipients,
+      this.emailSubject.trim(),
+      this.emailMessage.trim(),
+      attachments
+    ).subscribe({
+      next: (response) => {
+        console.log('Email inviate:', response);
+
+        this.showEmailDialog = false;
+
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Invio completato',
+          detail: 'Mail mandata correttamente!',
+          life: 4000
+        });
+      },
+      error: (error) => {
+        console.error('Errore invio email:', error);
+
+        let errorMessage =
+          'Si è verificato un errore durante l’invio delle email.';
+
+        if (error.error?.message) {
+          errorMessage = Array.isArray(error.error.message)
+            ? error.error.message.join(', ')
+            : error.error.message;
+        }
+
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Invio non riuscito',
+          detail: errorMessage,
+          life: 6000
+        });
+      }
+    });
   }
 
   deleteSelectedClients(): void {
